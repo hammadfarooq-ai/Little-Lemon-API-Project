@@ -1,0 +1,134 @@
+Little Lemon API Project - Test Credentials
+============================================
+
+SUPERUSER (Admin)
+-----------------
+Username: admin
+Password: admin123
+Email: admin@littlelemon.com
+
+Note: Create superuser with: python manage.py createsuperuser
+
+
+MANAGER USER
+------------
+Username: manager
+Password: manager123
+Email: manager@littlelemon.com
+
+Note: After creating user, assign to Manager group via:
+- Admin panel: Users > Select user > Groups > Add "Manager"
+- OR API: POST /api/groups/manager/users with {"username": "manager"}
+
+
+DELIVERY CREW USER
+------------------
+Username: delivery
+Password: delivery123
+Email: delivery@littlelemon.com
+
+Note: After creating user, assign to Delivery Crew group via:
+- Admin panel: Users > Select user > Groups > Add "Delivery Crew"
+- OR API: POST /api/groups/delivery-crew/users with {"username": "delivery"}
+
+
+CUSTOMER USER
+-------------
+Username: customer
+Password: customer123
+Email: customer@littlelemon.com
+
+Note: Regular user (not in Manager or Delivery Crew groups)
+
+
+API ENDPOINTS
+=============
+
+Authentication (Djoser):
+- POST /api/auth/users/ - Register new user
+- POST /api/auth/token/login/ - Login and get token
+- POST /api/auth/token/logout/ - Logout
+
+Categories:
+- GET /api/categories/ - List all categories (authenticated)
+- POST /api/categories/ - Create category (manager/admin only)
+
+Menu Items:
+- GET /api/menu-items/ - List all menu items (authenticated)
+  Query params: ?category=<name> (filter), ?ordering=price (sort)
+- POST /api/menu-items/ - Create menu item (manager/admin only)
+- GET /api/menu-items/{id}/ - Get menu item details
+- PUT/PATCH /api/menu-items/{id}/ - Update menu item (manager/admin only)
+- DELETE /api/menu-items/{id}/ - Delete menu item (manager/admin only)
+
+Cart:
+- GET /api/cart/menu-items/ - View cart (customer only)
+- POST /api/cart/menu-items/ - Add item to cart (customer only)
+- DELETE /api/cart/menu-items/{id}/ - Remove item from cart (customer only)
+- DELETE /api/cart/menu-items/ - Clear entire cart (customer only)
+
+Orders:
+- GET /api/orders/ - List orders
+  - Customers: own orders only
+  - Managers: all orders
+  - Delivery Crew: assigned orders only
+- POST /api/orders/ - Create order from cart (customer only)
+- GET /api/orders/{id}/ - Get order details
+- PUT/PATCH /api/orders/{id}/ - Update order
+  - Managers: assign delivery crew
+  - Delivery Crew: update status
+
+User Management:
+- GET /api/groups/manager/users - List managers (manager/admin only)
+- POST /api/groups/manager/users - Add user to Manager group (manager/admin only)
+- DELETE /api/groups/manager/users/{userId} - Remove from Manager group (manager/admin only)
+- GET /api/groups/delivery-crew/users - List delivery crew (manager/admin only)
+- POST /api/groups/delivery-crew/users - Add user to Delivery Crew group (manager/admin only)
+- DELETE /api/groups/delivery-crew/users/{userId} - Remove from Delivery Crew group (manager/admin only)
+
+
+SETUP INSTRUCTIONS
+==================
+
+1. Install dependencies:
+   pipenv install
+
+2. Activate virtual environment:
+   pipenv shell
+
+3. Run migrations:
+   python manage.py makemigrations
+   python manage.py migrate
+
+4. Create superuser:
+   python manage.py createsuperuser
+
+5. Run server:
+   python manage.py runserver
+
+6. Access admin panel:
+   http://127.0.0.1:8000/admin/
+
+7. Test API endpoints:
+   http://127.0.0.1:8000/api/
+
+
+AUTHENTICATION
+==============
+
+All API endpoints (except registration) require authentication using Token Authentication.
+
+To authenticate:
+1. Login: POST /api/auth/token/login/ with username and password
+2. Get token from response
+3. Include token in request headers: Authorization: Token <your-token>
+
+Example with curl:
+curl -X POST http://127.0.0.1:8000/api/auth/token/login/ \
+  -H "Content-Type: application/json" \
+  -d '{"username": "customer", "password": "customer123"}'
+
+Example with token:
+curl -X GET http://127.0.0.1:8000/api/menu-items/ \
+  -H "Authorization: Token <your-token>"
+
